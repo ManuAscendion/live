@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>Driver Tracking</title>
+</head>
+<body>
+  <h2>Live Location Sharing</h2>
+  <p id="status">Waiting for location permission...</p>
+
+  <script>
+    const driver = new URLSearchParams(location.search).get("driver") || "driver1";
+
+    function sendLocation(lat, lng) {
+      fetch(`/api/update?driver=${driver}&lat=${lat}&lng=${lng}`)
+        .then(() => console.log("Sent:", lat, lng))
+        .catch(err => console.error(err));
+    }
+
+    if (navigator.geolocation) {
+      navigator.geolocation.watchPosition((pos) => {
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        document.getElementById("status").innerText =
+          `Tracking: ${lat}, ${lng}`;
+        sendLocation(lat, lng);
+      });
+    } else {
+      document.getElementById("status").innerText =
+        "GPS not supported";
+    }
+  </script>
+</body>
+</html>
